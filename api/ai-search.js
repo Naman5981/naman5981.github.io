@@ -12,7 +12,7 @@ const responseSchema = {
 
 let cachedLocalEnv = null;
 
-const stripWrappingQuotes = (value) => value.replace(/^['"]|['"]$/g, '');
+const stripWrappingQuotes = (value) => (value ? `${value}`.replace(/^['"]|['"]$/g, '') : '');
 
 const getLocalEnv = () => {
   if (cachedLocalEnv) {
@@ -299,7 +299,8 @@ module.exports = async (req, res) => {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-    const query = `${body.query || ''}`.trim();
+    const rawQuery = typeof body.query === 'string' ? body.query : '';
+    const query = rawQuery.slice(0, 1000).trim();
 
     if (!query) {
       res.status(200).json({ mode: 'gemini', answer: '' });

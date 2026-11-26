@@ -107,18 +107,18 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(240, 245, 251, 0.9));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 20px 34px rgba(148, 163, 184, 0.22);
+    0 20px 34px rgba(15, 31, 24, 0.08);
 }
 
 :root[data-theme='light'] .profile-image {
   border-color: rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 12px 24px rgba(148, 163, 184, 0.14),
-    0 0 0 1px rgba(31, 41, 55, 0.05);
+    0 12px 24px rgba(15, 31, 24, 0.06),
+    0 0 0 1px rgba(15, 31, 24, 0.05);
 }
 
 :root[data-theme='light'] .profile-image-wrap::after {
-  background: radial-gradient(circle, rgba(148, 163, 184, 0.34) 0%, rgba(148, 163, 184, 0.14) 46%, transparent 76%);
+  background: radial-gradient(circle, rgba(6, 95, 70, 0.16) 0%, rgba(6, 95, 70, 0.06) 46%, transparent 76%);
   filter: blur(16px);
 }
 
@@ -160,6 +160,15 @@
   opacity: 1;
   filter: blur(0);
   transform: translateY(0) scale(1);
+}
+
+@media (hover: none), (max-width: 768px) {
+  .profile-greeting {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
 }
 
 .profile-image img {
@@ -322,11 +331,13 @@
 }
 
 .copy-email-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 6px 12px;
   margin-left: 6px;
+  min-height: 32px;
   border-radius: 8px;
   background: var(--accent-surface-mix);
   color: var(--secondary-text-color);
@@ -336,6 +347,16 @@
   font-family: var(--font-meta);
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.copy-email-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: var(--touch-target-min, 44px);
+  min-height: var(--touch-target-min, 44px);
 }
 
 .copy-email-btn:hover {

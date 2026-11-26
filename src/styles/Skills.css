@@ -1,11 +1,11 @@
 @import './colors.css';
 
 .skills-container {
-  padding: 20px 16px;
+  padding: var(--card-padding-lg);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px;
 }
 
 .skills-container h2 {

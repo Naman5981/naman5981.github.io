@@ -7,7 +7,7 @@
 
 .experience h2 {
   font-size: 2rem;
-  margin-bottom: 26px;
+  margin-bottom: var(--space-6, 24px);
   color: var(--primary-text-color);
   line-height: 1.02;
 }

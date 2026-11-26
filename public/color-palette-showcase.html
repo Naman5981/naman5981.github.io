@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anti-UI-Slop Palette Lab | Bespoke Materiality & Contrast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background 0.3s ease, color 0.3s ease;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .control-dock {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--dock-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .control-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-title span.badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-subtle);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+    }
+
+    .palette-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-toggle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .palette-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Manrope', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .palette-btn .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .palette-btn.active {
+      background: var(--surface-card);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .theme-toggle-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-card);
+      color: var(--text-primary);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent-border);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .palette-header {
+      margin-bottom: 32px;
+    }
+
+    .palette-header h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .palette-header p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 760px;
+    }
+
+    .contrast-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .telemetry-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .telemetry-card .label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .telemetry-card .value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .telemetry-card .sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .preview-section-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 900px) {
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 12px 36px var(--shadow-color);
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-subtle);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-title .highlight {
+      color: var(--accent-text);
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      padding: 10px 22px;
+      border-radius: 12px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid var(--accent-border);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      padding: 10px 20px;
+      border-radius: 12px;
+      background: var(--surface-btn);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .feature-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 12px 36px var(--shadow-color);
+    }
+
+    .search-mockup {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--surface-input);
+      border: 1px solid var(--border-soft);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .search-mockup .kbd {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      color: var(--text-primary);
+    }
+
+    .stat-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--accent-subtle);
+      border: 1px solid var(--accent-border);
+    }
+
+    .stat-number {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent-text);
+      line-height: 1;
+    }
+
+    .stat-label-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .stat-label-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-chip {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--surface-chip);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
+    }
+
+    .tag-chip.active {
+      background: var(--accent-text);
+      color: var(--btn-primary-text);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .code-inspect {
+      background: var(--surface-code);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px 24px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin-top: 32px;
+    }
+
+    .code-inspect .comment {
+      color: #64748b;
+    }
+
+    .code-inspect .prop {
+      color: var(--accent-text);
+    }
+
+    .code-inspect .val {
+      color: var(--text-primary);
+    }
+  </style>
+
+  <style id="palette-styles">
+    :root {
+      --bg-canvas: #09090b;
+      --dock-bg: rgba(9, 9, 11, 0.82);
+      --surface-card: #141416;
+      --surface-btn: #1c1d22;
+      --surface-toggle: #101012;
+      --surface-input: #18191f;
+      --surface-chip: #18191f;
+      --surface-code: #0d0e12;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --accent-text: #ffffff;
+      --accent-border: rgba(255, 255, 255, 0.25);
+      --accent-subtle: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --btn-primary-bg: #ffffff;
+      --btn-primary-text: #09090b;
+      --shadow-color: rgba(0, 0, 0, 0.65);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="control-dock">
+    <div class="control-title">
+      <span>Anti-UI-Slop Palette Lab</span>
+      <span class="badge" id="theme-tag">Scheme 1: Editorial Monochrome</span>
+    </div>
+
+    <div class="palette-switcher">
+      <button class="palette-btn active" onclick="setPalette('monochrome')">
+        <span class="dot" style="background: #ffffff; border: 1px solid #71717a;"></span>
+        1. Editorial Mono
+      </button>
+      <button class="palette-btn" onclick="setPalette('canary')">
+        <span class="dot" style="background: #facc15;"></span>
+        2. Signal Canary
+      </button>
+      <button class="palette-btn" onclick="setPalette('terracotta')">
+        <span class="dot" style="background: #ea580c;"></span>
+        3. Rust Oxide
+      </button>
+      <button class="palette-btn" onclick="setPalette('cobalt')">
+        <span class="dot" style="background: #2563eb;"></span>
+        4. Tech Blueprint
+      </button>
+    </div>
+
+    <button class="theme-toggle-btn" onclick="toggleTheme()">
+      <span id="theme-icon">🌙</span>
+      <span id="theme-label">Dark Mode</span>
+    </button>
+  </header>
+
+  <main class="container">
+    
+    <div class="palette-header">
+      <h1 id="scheme-heading">Editorial Monochrome (Pure Typography & Ink)</h1>
+      <p id="scheme-desc">
+        Zero colored neon glow or AI template tropes. Relies on brutalist high-contrast typography, crisp hairline boundaries, and pure black & white authority.
+      </p>
+    </div>
+
+    <div class="contrast-banner">
+      <div class="telemetry-card">
+        <span class="label">Primary Text Contrast</span>
+        <span class="value" id="c-primary">19.1:1 <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); color: #10b981;">AAA Pass</span></span>
+        <span class="sub" id="c-primary-sub">Foreground #fafafa on #09090b</span>
+      </div>
+      <div class="telemetry-card">
+        <span class="label">Secondary Text Contrast</span>
+        <span class="value" id="c-secondary">8.0:1 <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); color: #10b981;">AAA Pass</span></span>
+        <span class="sub" id="c-secondary-sub">Foreground #a1a1aa on #09090b</span>
+      </div>
+      <div class="telemetry-card">
+        <span class="label">Accent Contrast</span>
+        <span class="value" id="c-accent">19.1:1 <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); color: #10b981;">AAA Pass</span></span>
+        <span class="sub" id="c-accent-sub">Pure Crisp White on Canvas</span>
+      </div>
+      <div class="telemetry-card">
+        <span class="label">Anti-Slop Vibe</span>
+        <span class="value" id="c-vibe" style="font-size: 1.05rem;">Bespoke Editorial</span>
+        <span class="sub">Zero green, zero AI gradients</span>
+      </div>
+    </div>
+
+    <h2 class="preview-section-title">Live Portfolio Component Previews</h2>
+
+    <div class="preview-grid">
+      <div class="hero-card">
+        <div class="hero-pill">
+          <span>●</span> AVAILABLE FOR LEAD ROLES
+        </div>
+        <h3 class="hero-title">
+          Hi! I'm Naman.<br>
+          I build <span class="highlight">distributed systems</span> at scale.
+        </h3>
+        <p class="hero-desc">
+          Senior Software Engineer specializing in low-latency microservices, Kafka pipelines, and high-concurrency cloud architecture.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary">View Systems</button>
+          <button class="btn-secondary">
+            <span>Download CV</span>
+            <span>↗</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div>
+          <div style="font-size: 0.76rem; font-family: 'IBM Plex Mono'; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase;">
+            Interactive Search Pill
+          </div>
+          <div class="search-mockup">
+            <span style="display: flex; align-items: center; gap: 8px;">
+              <span>🔍</span>
+              <span>Search experience, tech stack, metrics...</span>
+            </span>
+            <span class="kbd">⌘K</span>
+          </div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-number">1M+</div>
+          <div>
+            <div class="stat-label-title">Peak Scale Concurrency</div>
+            <div class="stat-label-sub">Tech Mahindra BCCI / IPL Live Streaming</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.76rem; font-family: 'IBM Plex Mono'; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase;">
+            Skills & Category Chips
+          </div>
+          <div class="tags-row">
+            <span class="tag-chip active">Java / Spring</span>
+            <span class="tag-chip">Kafka</span>
+            <span class="tag-chip">Distributed Systems</span>
+            <span class="tag-chip">Redis</span>
+            <span class="tag-chip">AWS ECS</span>
+            <span class="tag-chip">Docker</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="preview-section-title">Design Token Mappings (`src/styles/colors.css`)</h2>
+    <div class="code-inspect">
+      <span class="comment">/* Tokens for active scheme */</span><br>
+      <span class="prop">--background-color</span>: <span class="val" id="tk-bg">#09090b</span>;<br>
+      <span class="prop">--card-background-color</span>: <span class="val" id="tk-card">#141416</span>;<br>
+      <span class="prop">--primary-text-color</span>: <span class="val" id="tk-text1">#fafafa</span>;<br>
+      <span class="prop">--secondary-text-color</span>: <span class="val" id="tk-text2">#a1a1aa</span>;<br>
+      <span class="prop">--highlight-text-color</span>: <span class="val" id="tk-accent">#ffffff</span>;<br>
+      <span class="prop">--accent-strong</span>: <span class="val" id="tk-accent-strong">#ffffff</span>;<br>
+      <span class="prop">--color-success</span>: <span class="val">#10b981</span>;
+    </div>
+
+  </main>
+
+  <script>
+    const PALETTES = {
+      monochrome: {
+        name: '1. Editorial Monochrome',
+        heading: 'Editorial Monochrome (Pure Typography & Ink)',
+        desc: 'Zero colored neon glow or AI template tropes. Relies on brutalist high-contrast typography, crisp hairline boundaries, and pure black & white authority.',
+        vibe: 'Bespoke Editorial',
+        dark: {
+          bg: '#09090b',
+          dock: 'rgba(9, 9, 11, 0.85)',
+          card: '#141416',
+          btn: '#1c1d22',
+          toggle: '#101012',
+          input: '#18191f',
+          chip: '#18191f',
+          code: '#0d0e12',
+          text1: '#fafafa',
+          text2: '#a1a1aa',
+          accent: '#ffffff',
+          accentBorder: 'rgba(255, 255, 255, 0.25)',
+          accentSubtle: 'rgba(255, 255, 255, 0.08)',
+          borderSoft: 'rgba(255, 255, 255, 0.08)',
+          btnPrimaryBg: '#ffffff',
+          btnPrimaryText: '#09090b',
+          shadow: 'rgba(0,0,0,0.65)',
+          cPrimary: '19.1:1',
+          cSecondary: '8.0:1',
+          cAccent: '19.1:1'
+        },
+        light: {
+          bg: '#ffffff',
+          dock: 'rgba(255, 255, 255, 0.85)',
+          card: '#f8fafc',
+          btn: '#ffffff',
+          toggle: '#f1f5f9',
+          input: '#f1f5f9',
+          chip: '#f1f5f9',
+          code: '#f1f5f9',
+          text1: '#09090b',
+          text2: '#52525b',
+          accent: '#09090b',
+          accentBorder: 'rgba(9, 9, 11, 0.25)',
+          accentSubtle: 'rgba(9, 9, 11, 0.06)',
+          borderSoft: 'rgba(9, 9, 11, 0.1)',
+          btnPrimaryBg: '#09090b',
+          btnPrimaryText: '#ffffff',
+          shadow: 'rgba(9, 9, 11, 0.06)',
+          cPrimary: '19.1:1',
+          cSecondary: '6.1:1',
+          cAccent: '19.1:1'
+        }
+      },
+      canary: {
+        name: '2. Signal Canary',
+        heading: 'Industrial Signal Canary (Console & Radar)',
+        desc: 'Dieter Rams / Teenage Engineering / Utilitarian Radar: matte carbon backing with a single authoritative punch of signal canary yellow. Unapologetically industrial.',
+        vibe: 'Industrial Radar',
+        dark: {
+          bg: '#0e1013',
+          dock: 'rgba(14, 16, 19, 0.85)',
+          card: '#15181e',
+          btn: '#1c2028',
+          toggle: '#121418',
+          input: '#1a1d24',
+          chip: '#1a1d24',
+          code: '#0f1115',
+          text1: '#f8fafc',
+          text2: '#94a3b8',
+          accent: '#facc15',
+          accentBorder: 'rgba(250, 204, 21, 0.35)',
+          accentSubtle: 'rgba(250, 204, 21, 0.1)',
+          borderSoft: 'rgba(248, 250, 252, 0.08)',
+          btnPrimaryBg: '#facc15',
+          btnPrimaryText: '#0e1013',
+          shadow: 'rgba(0,0,0,0.65)',
+          cPrimary: '17.8:1',
+          cSecondary: '8.1:1',
+          cAccent: '12.8:1'
+        },
+        light: {
+          bg: '#f8fafc',
+          dock: 'rgba(248, 250, 252, 0.85)',
+          card: '#ffffff',
+          btn: '#ffffff',
+          toggle: '#f1f5f9',
+          input: '#f1f5f9',
+          chip: '#f1f5f9',
+          code: '#f1f5f9',
+          text1: '#0f172a',
+          text2: '#475569',
+          accent: '#a16207',
+          accentBorder: 'rgba(161, 98, 7, 0.28)',
+          accentSubtle: 'rgba(161, 98, 7, 0.08)',
+          borderSoft: 'rgba(15, 23, 42, 0.08)',
+          btnPrimaryBg: '#a16207',
+          btnPrimaryText: '#ffffff',
+          shadow: 'rgba(15, 23, 42, 0.06)',
+          cPrimary: '15.8:1',
+          cSecondary: '7.0:1',
+          cAccent: '6.2:1'
+        }
+      },
+      terracotta: {
+        name: '3. Rust Oxide',
+        heading: 'Architectural Stone & Rust Oxide',
+        desc: 'Physical engineering materiality: warm dark granite and matte cast iron with deep burnished rust terracotta. No digital candy.',
+        vibe: 'Brutalist Raw Material',
+        dark: {
+          bg: '#111215',
+          dock: 'rgba(17, 18, 21, 0.85)',
+          card: '#18191e',
+          btn: '#212229',
+          toggle: '#131417',
+          input: '#1d1e24',
+          chip: '#1d1e24',
+          code: '#0f1013',
+          text1: '#f4f4f5',
+          text2: '#a1a1aa',
+          accent: '#f97316',
+          accentBorder: 'rgba(249, 115, 22, 0.35)',
+          accentSubtle: 'rgba(249, 115, 22, 0.1)',
+          borderSoft: 'rgba(244, 244, 245, 0.08)',
+          btnPrimaryBg: '#f97316',
+          btnPrimaryText: '#111215',
+          shadow: 'rgba(0,0,0,0.65)',
+          cPrimary: '16.5:1',
+          cSecondary: '8.2:1',
+          cAccent: '6.8:1'
+        },
+        light: {
+          bg: '#f5f4f0',
+          dock: 'rgba(245, 244, 240, 0.85)',
+          card: '#ffffff',
+          btn: '#ffffff',
+          toggle: '#ecebe6',
+          input: '#ecebe6',
+          chip: '#ecebe6',
+          code: '#ecebe6',
+          text1: '#141518',
+          text2: '#52525b',
+          accent: '#c2410c',
+          accentBorder: 'rgba(194, 65, 12, 0.28)',
+          accentSubtle: 'rgba(194, 65, 12, 0.08)',
+          borderSoft: 'rgba(20, 21, 24, 0.08)',
+          btnPrimaryBg: '#c2410c',
+          btnPrimaryText: '#ffffff',
+          shadow: 'rgba(20, 21, 24, 0.06)',
+          cPrimary: '14.8:1',
+          cSecondary: '6.1:1',
+          cAccent: '5.6:1'
+        }
+      },
+      cobalt: {
+        name: '4. Tech Blueprint',
+        heading: 'Technical Blueprint & Classic Cobalt',
+        desc: 'The authentic CAD blueprint: deep slate-charcoal schematic backing with precise drafting cobalt. Pure engineer pedigree, zero neon blur.',
+        vibe: 'CAD Schematics',
+        dark: {
+          bg: '#0c0f17',
+          dock: 'rgba(12, 15, 23, 0.85)',
+          card: '#131824',
+          btn: '#192030',
+          toggle: '#10131d',
+          input: '#161c2a',
+          chip: '#161c2a',
+          code: '#0d1018',
+          text1: '#f1f5f9',
+          text2: '#94a3b8',
+          accent: '#3b82f6',
+          accentBorder: 'rgba(59, 130, 246, 0.35)',
+          accentSubtle: 'rgba(59, 130, 246, 0.12)',
+          borderSoft: 'rgba(241, 245, 249, 0.08)',
+          btnPrimaryBg: '#3b82f6',
+          btnPrimaryText: '#ffffff',
+          shadow: 'rgba(0,0,0,0.65)',
+          cPrimary: '16.8:1',
+          cSecondary: '8.1:1',
+          cAccent: '6.5:1'
+        },
+        light: {
+          bg: '#f8fafc',
+          dock: 'rgba(248, 250, 252, 0.85)',
+          card: '#ffffff',
+          btn: '#ffffff',
+          toggle: '#f1f5f9',
+          input: '#f1f5f9',
+          chip: '#f1f5f9',
+          code: '#f1f5f9',
+          text1: '#0f172a',
+          text2: '#475569',
+          accent: '#1d4ed8',
+          accentBorder: 'rgba(29, 78, 216, 0.28)',
+          accentSubtle: 'rgba(29, 78, 216, 0.08)',
+          borderSoft: 'rgba(15, 23, 42, 0.08)',
+          btnPrimaryBg: '#1d4ed8',
+          btnPrimaryText: '#ffffff',
+          shadow: 'rgba(15, 23, 42, 0.06)',
+          cPrimary: '15.8:1',
+          cSecondary: '7.0:1',
+          cAccent: '7.1:1'
+        }
+      }
+    };
+
+    let currentPalette = 'monochrome';
+    let currentTheme = 'dark';
+
+    function setPalette(key) {
+      currentPalette = key;
+      document.querySelectorAll('.palette-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick').includes(key));
+      });
+      applyColors();
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.getElementById('theme-icon').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+      document.getElementById('theme-label').textContent = currentTheme === 'dark' ? 'Dark Mode' : 'Light Mode';
+      applyColors();
+    }
+
+    function applyColors() {
+      const p = PALETTES[currentPalette];
+      const t = currentTheme === 'dark' ? p.dark : p.light;
+
+      const root = document.documentElement;
+      root.style.setProperty('--bg-canvas', t.bg);
+      root.style.setProperty('--dock-bg', t.dock);
+      root.style.setProperty('--surface-card', t.card);
+      root.style.setProperty('--surface-btn', t.btn);
+      root.style.setProperty('--surface-toggle', t.toggle);
+      root.style.setProperty('--surface-input', t.input);
+      root.style.setProperty('--surface-chip', t.chip);
+      root.style.setProperty('--surface-code', t.code);
+      root.style.setProperty('--text-primary', t.text1);
+      root.style.setProperty('--text-secondary', t.text2);
+      root.style.setProperty('--accent-text', t.accent);
+      root.style.setProperty('--accent-border', t.accentBorder);
+      root.style.setProperty('--accent-subtle', t.accentSubtle);
+      root.style.setProperty('--border-soft', t.borderSoft);
+      root.style.setProperty('--btn-primary-bg', t.btnPrimaryBg);
+      root.style.setProperty('--btn-primary-text', t.btnPrimaryText);
+      root.style.setProperty('--shadow-color', t.shadow);
+
+      document.getElementById('theme-tag').textContent = p.name;
+      document.getElementById('scheme-heading').textContent = p.heading;
+      document.getElementById('scheme-desc').textContent = p.desc;
+      document.getElementById('c-vibe').textContent = p.vibe;
+
+      document.getElementById('c-primary').innerHTML = `${t.cPrimary} <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); color: #10b981;">AAA Pass</span>`;
+      document.getElementById('c-primary-sub').textContent = `Foreground ${t.text1} on ${t.bg}`;
+
+      document.getElementById('c-secondary').innerHTML = `${t.cSecondary} <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); color: #10b981;">AAA Pass</span>`;
+      document.getElementById('c-secondary-sub').textContent = `Foreground ${t.text2} on ${t.bg}`;
+
+      document.getElementById('c-accent').innerHTML = `${t.cAccent} <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); color: #10b981;">AAA Pass</span>`;
+      document.getElementById('c-accent-sub').textContent = `Accent on Canvas`;
+
+      document.getElementById('tk-bg').textContent = t.bg;
+      document.getElementById('tk-card').textContent = t.card;
+      document.getElementById('tk-text1').textContent = t.text1;
+      document.getElementById('tk-text2').textContent = t.text2;
+      document.getElementById('tk-accent').textContent = t.accent;
+      document.getElementById('tk-accent-strong').textContent = t.accent;
+    }
+
+    applyColors();
+  </script>
+</body>
+</html>

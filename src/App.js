@@ -63,7 +63,14 @@ function App() {
   const [siteOwner, setSiteOwner] = useState({ name: '', email: '', resumePath: '' });
   const [hasPortfolioError, setHasPortfolioError] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
-  const [revealedSections, setRevealedSections] = useState(() => ({ about: true }));
+  const [revealedSections, setRevealedSections] = useState(() => ({
+    about: true,
+    experience: true,
+    projects: true,
+    skills: true,
+    education: true,
+    achievements: true
+  }));
   const [isSmartSearchOpen, setIsSmartSearchOpen] = useState(false);
   const [tabIndicator, setTabIndicator] = useState({ width: 0, left: 0, top: 0, height: 0 });
   const [isTabsDocked, setIsTabsDocked] = useState(false);
@@ -346,6 +353,12 @@ function App() {
     );
     setActivePortfolioTab(nextTabId);
     setActiveSection(nextTabId);
+    // Mark the incoming tab panel as revealed so its data-reveal opacity/transform
+    // animation plays immediately — without this the panel stays invisible forever
+    // because the one-time scroll IntersectionObserver never re-observes it.
+    setRevealedSections((current) =>
+      current[nextTabId] ? current : { ...current, [nextTabId]: true }
+    );
 
     if (transitionTimeoutRef.current) {
       window.clearTimeout(transitionTimeoutRef.current);
